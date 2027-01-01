@@ -82,8 +82,8 @@ export function Footer() {
 
         <p className="text-xs tracking-wider text-[var(--outline)] dark:text-[var(--on-surface-variant)]">
           // made with{" "}
-          <span className="text-blue-700 dark:text-emerald-400">&hearts;</span>,
-          caffeine, and a second opinion from Claude
+          <span className="text-blue-700 dark:text-emerald-400">&hearts;</span>{" "}
+          and caffeine
         </p>
       </div>
     </footer>

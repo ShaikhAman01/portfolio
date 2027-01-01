@@ -22,12 +22,59 @@ export const heroStack = ["Next.js", "React", "Node.js", "PostgreSQL"];
 
 export const projects = [
   {
+    slug: "downkeep",
+    title: "DOWNKEEP",
+    version: "v0.1.3",
+    status: "DESKTOP_APP",
+    description:
+      "A desktop app for Windows and Linux that clears proven clutter from a Downloads folder, exact copies and zips already unpacked, and sorts the rest into folders. Every move can be undone, even after a crash.",
+    longDescription:
+      "Pure Python with no runtime dependencies, a plain HTML page served on 127.0.0.1 in its own app window, a SQLite journal for every move, and an optional hourly job through a systemd timer or Task Scheduler.",
+    tags: ["PYTHON", "SQLITE", "WINDOWS", "LINUX"],
+    image: "/images/downkeep.webp",
+    darkImage: "/images/downkeep.webp",
+    heroImage: "/images/downkeep.webp",
+    heroDarkImage: "/images/downkeep.webp",
+    action: "VIEW_CASE_STUDY",
+    sourceUrl: "https://github.com/ShaikhAman01/downkeep",
+    liveUrl: "https://downkeep.pages.dev",
+    docsUrl: "",
+    metrics: [
+      ["TESTS", "1000+_PASSING"],
+      ["CI", "3_OS"],
+      ["DEPS", "ZERO"],
+      ["UNDO", "CRASH_SAFE"]
+    ],
+    stack: [
+      "CORE:PYTHON_3.12",
+      "JOURNAL:SQLITE_WAL",
+      "UI:HTML_CSS_JS",
+      "SCHEDULE:SYSTEMD/TASK_SCHEDULER",
+      "BUILD:PYINSTALLER",
+      "CI:GITHUB_ACTIONS"
+    ],
+    about: [
+      "Downloads folders fill up with copies and zips that were already unpacked, but no tool I tried showed proof before deleting anything. Downkeep only offers a file for the Trash when it can prove nothing is lost: a copy needs the same size and the same BLAKE2b hash, and a zip needs every file already unpacked and compared. Everything else is sorted into folders, with the plan shown first.",
+      "Every move writes an intent row to SQLite before the disk changes, and the rename itself can never replace a file. After a crash, recovery only looks at both places and records what happened, so every file still exists exactly once and can be put back from History."
+    ],
+    challenges: [
+      "A crash between the journal and the rename could lose track of a file; recovery compares the source and destination and records DONE, ABORTED or CONFLICT instead of guessing, and the tests kill the process at every write step.",
+      "A plain rename overwrites on Linux and Windows; moves use renameat2 with RENAME_NOREPLACE and MoveFileExW without the replace flag, and never fall back to a plain rename.",
+      "The hourly job must never move a file still being downloaded or trust a changed clock; it waits until a file is unchanged by its ctime, caps time between runs and never counts time twice."
+    ],
+    learnings: [
+      "Tests and screenshots passing is not the same as working: 0.1.0 shipped a confirm screen you couldn't use, so every release now runs a full click-through first.",
+      "Proof beats heuristics when the action is irreversible; show the reason for every decision.",
+      "A local web page makes a good desktop UI, but the local server needs real security: a one-time code, origin checks and a strict CSP."
+    ]
+  },
+  {
     slug: "intelliquery",
     title: "INTELLIQUERY",
     version: "v1.0.0",
     status: "AI_SQL_AGENT",
     description:
-      "An AI data assistant that turns plain-English questions into validated SQL. Works with five database engines, accepts only SELECT queries, and returns charts plus insights based on statistics the server computes.",
+      "An AI data assistant that turns plain-English questions into validated SQL. Production-tested on PostgreSQL with more database engines in progress, it accepts only SELECT queries and returns charts plus insights based on statistics the server computes.",
     longDescription:
       "A Next.js + FastAPI platform that lets non-technical users query relational databases in plain English, built on a template-first SQL pipeline with an OpenAI-to-Gemini fallback and layered safety checks.",
     tags: ["NEXT.JS", "FASTAPI", "POSTGRESQL", "AI_PIPELINE"],
@@ -55,7 +102,7 @@ export const projects = [
     ],
     about: [
       "IntelliQuery lets people who can't write SQL still get answers from a database. Connect PostgreSQL, MySQL, SQL Server, or CockroachDB, or start with the built-in SQLite sample. Ask something like \"top 10 customers by revenue last month\" and get validated SQL, live results, a chart, and an AI summary based on statistics the server computes.",
-      "SQL for common questions comes from a deterministic template engine with no LLM call; the rest goes through a schema-aware LLM chain (OpenAI with Gemini fallback). Every query passes a SELECT-only validator, returns a capped number of rows, and is rolled back. PostgreSQL, CockroachDB, and MySQL also enforce a read-only transaction and a timeout."
+      "SQL for common questions comes from a deterministic template engine with no LLM call; the rest goes through a schema-aware LLM chain (OpenAI with Gemini fallback). Every query passes a SELECT-only validator, returns a capped number of rows, and is rolled back. On PostgreSQL and CockroachDB the session itself is also read-only with a statement timeout."
     ],
     challenges: [
       "Containing hallucination: prompts are grounded in the real schema, and a repair pass fixes queries that reference tables or columns that don't exist.",
@@ -66,6 +113,52 @@ export const projects = [
       "Trustworthy AI features need verification around the model, not just better prompts.",
       "Deterministic fast paths cut more cost and latency than any prompt tuning did.",
       "Layered defenses work: each check catches what the previous one misses."
+    ]
+  },
+  {
+    slug: "bulk-certificate-generator",
+    title: "BULK_CERTGEN",
+    version: "v1.0.0",
+    status: "JOB_QUEUE",
+    description:
+      "A bulk PDF certificate API: submit up to 1000 recipients in one request, each validated on its own, while background workers render the PDFs from a Postgres-backed job queue.",
+    longDescription:
+      "FastAPI and SQLAlchemy 2 on PostgreSQL 16, with WeasyPrint rendering, workers that scale horizontally via FOR UPDATE SKIP LOCKED, and 42 tests running against a real database in CI.",
+    tags: ["PYTHON", "FASTAPI", "POSTGRESQL", "DOCKER"],
+    image: "/images/bulk-certgen.webp",
+    darkImage: "/images/bulk-certgen.webp",
+    heroImage: "/images/bulk-certgen.webp",
+    heroDarkImage: "/images/bulk-certgen.webp",
+    action: "VIEW_CASE_STUDY",
+    sourceUrl: "https://github.com/ShaikhAman01/bulk-certificate-generator",
+    docsUrl: "https://app.notion.com/p/amanshaikh/Bulk-Certificate-Generator-40a26719f3cc812fb400e739d7a9c0bb",
+    metrics: [
+      ["QUEUE", "SKIP_LOCKED"],
+      ["TESTS", "42_PASSING"],
+      ["BATCH", "1000_ROWS"],
+      ["WORKERS", "HORIZONTAL"]
+    ],
+    stack: [
+      "API:FASTAPI",
+      "ORM:SQLALCHEMY_2",
+      "DB:POSTGRESQL_16",
+      "PDF:WEASYPRINT",
+      "TESTS:PYTEST",
+      "INFRA:DOCKER_COMPOSE"
+    ],
+    about: [
+      "Rendering 1000 PDFs takes over a minute, far too long for one HTTP request. The API validates the batch, stores every recipient as its own row and answers 202 straight away, then separate worker processes generate the certificates while the client polls progress and downloads a ZIP.",
+      "Postgres doubles as the queue, so there is no extra broker. Each certificate is rendered in its own transaction, so one bad row or rendering error never blocks the rest, and failed rows carry an error code that says whether a retry makes sense."
+    ],
+    challenges: [
+      "Several workers polling the same table could claim the same certificate; FOR UPDATE SKIP LOCKED lets each worker take a disjoint batch without blocking the others.",
+      "A crashed worker leaves certificates stuck in PROCESSING; a lease timeout requeues them and gives up after three attempts.",
+      "Client retries could create duplicate jobs; an Idempotency-Key with a UNIQUE constraint and a request-body hash returns the original job, even when two identical requests race."
+    ],
+    learnings: [
+      "Postgres is a perfectly good queue at this scale; reach for a broker when the numbers demand it.",
+      "Partial indexes keep hot queries fast as finished rows pile up in the same table.",
+      "Validate per row and store the failure reason instead of rejecting the whole batch."
     ]
   },
   {
@@ -114,101 +207,6 @@ export const projects = [
       "Competitive values like streaks belong on the server, never trusted from the client.",
       "Fire-and-forget persistence keeps games playable even when the network isn't."
     ]
-  },
-  {
-    slug: "inscribe",
-    title: "INSCRIBE",
-    version: "v1.0.0",
-    status: "BLOG_PLATFORM",
-    description:
-      "A Medium-style blogging platform with public reading, a rich-text editor, tags, likes, comments, cursor pagination, and one-click AI post summaries, served from Cloudflare's edge.",
-    longDescription:
-      "A React SPA backed by Hono on Cloudflare Workers, PostgreSQL via Prisma Accelerate, and JWT auth, with a shared Zod schema package published to npm.",
-    tags: ["REACT", "HONO", "CLOUDFLARE", "PRISMA"],
-    image: "/images/inscribe.webp",
-    darkImage: "/images/inscribe.webp",
-    heroImage: "/images/inscribe.webp",
-    heroDarkImage: "/images/inscribe.webp",
-    action: "VIEW_CASE_STUDY",
-    sourceUrl: "https://github.com/ShaikhAman01/inscribe",
-    liveUrl: "https://inscribe.shaikhaman.in",
-    docsUrl: "https://app.notion.com/p/amanshaikh/Inscribe-39526719f3cc80e3977ec4c2a543219f",
-    metrics: [
-      ["AI_SUMMARIES", "WORKERS_AI"],
-      ["VALIDATION", "SHARED_ZOD"],
-      ["DB_ACCESS", "ACCELERATE"],
-      ["EDITOR", "QUILL"]
-    ],
-    stack: [
-      "APP:REACT+VITE",
-      "API:HONO_WORKERS",
-      "DB:POSTGRESQL",
-      "ORM:PRISMA_ACCELERATE",
-      "AUTH:JWT",
-      "VALIDATION:ZOD",
-      "AI:WORKERS_AI"
-    ],
-    about: [
-      "Inscribe is a full-stack blogging platform: anyone can read without an account, and signed-in users write with a rich-text editor, tag posts, like and comment, and can summarize any post in two sentences using Cloudflare Workers AI (Mistral Small 3.1).",
-      "Workers can't hold TCP database connections, so Prisma runs through Accelerate's HTTP connection pool. Validation schemas live in a shared npm package (@shaikhaman/medium-common), so frontend and backend can never drift apart."
-    ],
-    challenges: [
-      "Running Prisma on an edge runtime with no TCP connections: solved with the Prisma edge client and Accelerate.",
-      "Rendering user-generated HTML safely: every post is sanitized with DOMPurify before it touches the DOM.",
-      "Preventing duplicate likes under rapid clicks: a unique database constraint plus a toggle endpoint.",
-      "Moving legacy unsalted SHA-256 password hashes to salted PBKDF2 without forcing resets: each hash is upgraded on the user's next sign-in."
-    ],
-    learnings: [
-      "Shared validation is an architecture decision: one Zod source of truth ended client/server drift.",
-      "Constraints belong in the database; UI guards can't stop race conditions.",
-      "Edge runtimes reshape standard patterns, from connection pooling to crypto."
-    ]
-  },
-  {
-    slug: "bulk-certificate-generator",
-    title: "BULK_CERTGEN",
-    version: "v1.0.0",
-    status: "JOB_QUEUE",
-    description:
-      "A bulk PDF certificate API: submit up to 1000 recipients in one request, each validated on its own, while background workers render the PDFs from a Postgres-backed job queue.",
-    longDescription:
-      "FastAPI and SQLAlchemy 2 on PostgreSQL 16, with WeasyPrint rendering, workers that scale horizontally via FOR UPDATE SKIP LOCKED, and 42 tests running against a real database in CI.",
-    tags: ["PYTHON", "FASTAPI", "POSTGRESQL", "DOCKER"],
-    image: "/images/bulk-certgen.webp",
-    darkImage: "/images/bulk-certgen.webp",
-    heroImage: "/images/bulk-certgen.webp",
-    heroDarkImage: "/images/bulk-certgen.webp",
-    action: "VIEW_CASE_STUDY",
-    sourceUrl: "https://github.com/ShaikhAman01/bulk-certificate-generator",
-    docsUrl: "https://app.notion.com/p/amanshaikh/Bulk-Certificate-Generator-40a26719f3cc812fb400e739d7a9c0bb",
-    metrics: [
-      ["QUEUE", "SKIP_LOCKED"],
-      ["TESTS", "42_PASSING"],
-      ["BATCH", "1000_ROWS"],
-      ["WORKERS", "HORIZONTAL"]
-    ],
-    stack: [
-      "API:FASTAPI",
-      "ORM:SQLALCHEMY_2",
-      "DB:POSTGRESQL_16",
-      "PDF:WEASYPRINT",
-      "TESTS:PYTEST",
-      "INFRA:DOCKER_COMPOSE"
-    ],
-    about: [
-      "Rendering 1000 PDFs takes over a minute, far too long for one HTTP request. The API validates the batch, stores every recipient as its own row and answers 202 straight away, then separate worker processes generate the certificates while the client polls progress and downloads a ZIP.",
-      "Postgres doubles as the queue, so there is no extra broker. Each certificate is rendered in its own transaction, so one bad row or rendering error never blocks the rest, and failed rows carry an error code that says whether a retry makes sense."
-    ],
-    challenges: [
-      "Several workers polling the same table could claim the same certificate; FOR UPDATE SKIP LOCKED lets each worker take a disjoint batch without blocking the others.",
-      "A crashed worker leaves certificates stuck in PROCESSING; a lease timeout requeues them and gives up after three attempts.",
-      "Client retries could create duplicate jobs; an Idempotency-Key with a UNIQUE constraint and a request-body hash returns the original job, even when two identical requests race."
-    ],
-    learnings: [
-      "Postgres is a perfectly good queue at this scale; reach for a broker when the numbers demand it.",
-      "Partial indexes keep hot queries fast as finished rows pile up in the same table.",
-      "Validate per row and store the failure reason instead of rejecting the whole batch."
-    ]
   }
 ];
 
@@ -222,6 +220,15 @@ type MoreProject = {
 };
 
 export const moreProjects: MoreProject[] = [
+  {
+    title: "INSCRIBE",
+    description:
+      "A Medium-style blogging platform with public reading, a rich-text editor, tags, likes, comments, cursor pagination, and one-click AI post summaries, served from Cloudflare's edge.",
+    tags: ["REACT", "HONO", "CLOUDFLARE", "PRISMA"],
+    sourceUrl: "https://github.com/ShaikhAman01/inscribe",
+    liveUrl: "https://inscribe.shaikhaman.in",
+    docsUrl: "https://app.notion.com/p/amanshaikh/Inscribe-39526719f3cc80e3977ec4c2a543219f"
+  },
   {
     title: "CHRONOKEY",
     description:
